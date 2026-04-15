@@ -1,12 +1,12 @@
-# WalletConnect Lowercase Route Demo
+# WalletConnect Test Demo
 
-Minimal mobile-first dApp for reproducing KuCoin Wallet deeplink casing behavior.
+This is a WalletConnect test page for KuCoin Wallet.
 
-The page does three things:
+It is used to:
 
-1. Starts a real WalletConnect v2 pairing request
-2. Launches KuCoin Wallet with either `/wallet/walletConnect` or `/wallet/walletconnect`
-3. Sends an `eth_signTypedData_v4` EIP-712 request after the wallet is connected
+1. test WalletConnect v2 connection from a mobile browser
+2. compare `/wallet/walletConnect` and `/wallet/walletconnect`
+3. send an `eth_signTypedData_v4` EIP-712 signature request
 
 ## Local development
 
@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Open the printed localhost URL in your browser. The page defaults to:
+Open the printed localhost URL in your browser. Default test values:
 
 - `projectId`: `86815d03a2fd486b2f6f971e345dfca5`
 - normal route: `/wallet/walletConnect`
@@ -29,9 +29,9 @@ npm run lint
 npm run build
 ```
 
-## GitHub Pages
+## Test Page
 
-This repo is configured for GitHub Pages under:
+GitHub Pages URL:
 
 `https://lzg0321.github.io/walletconnect-lowercase-route-demo/`
 
@@ -42,7 +42,7 @@ The deploy workflow:
 3. builds the static site
 4. publishes `dist/` to GitHub Pages
 
-## Mobile verification flow
+## Mobile test flow
 
 1. Open the GitHub Pages URL in a mobile browser.
 2. Tap `Connect with /wallet/walletConnect` to confirm the normal route works.
