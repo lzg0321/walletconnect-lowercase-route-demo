@@ -5,7 +5,7 @@ This is a WalletConnect test page for KuCoin Wallet.
 It is used to:
 
 1. test WalletConnect v2 connection from a mobile browser
-2. compare `/wallet/walletConnect` and `/wallet/walletconnect`
+2. compare `/wallet/walletConnect`, `/wallet/walletconnect`, and `/wallet/walletconnect/`
 3. send an `eth_signTypedData_v4` EIP-712 signature request
 
 ## Local development
@@ -20,6 +20,7 @@ Open the printed localhost URL in your browser. Default test values:
 - `projectId`: `86815d03a2fd486b2f6f971e345dfca5`
 - normal route: `/wallet/walletConnect`
 - lowercase route: `/wallet/walletconnect`
+- lowercase slash route: `/wallet/walletconnect/`
 
 ## Scripts
 
@@ -47,10 +48,11 @@ The deploy workflow:
 1. Open the GitHub Pages URL in a mobile browser.
 2. Tap `Connect with /wallet/walletConnect` to confirm the normal route works.
 3. Tap `Connect with /wallet/walletconnect` to reproduce the lowercase route.
-4. Approve the WalletConnect session in KuCoin Wallet.
-5. Return to the browser and tap `Sign EIP-712 payload`.
-6. Approve the signature request in KuCoin Wallet.
-7. Inspect the page logs for the raw `display_uri`, native deeplink, browser launcher URL, and signature result.
+4. Tap `Connect with /wallet/walletconnect/` to reproduce the lowercase route with a trailing slash.
+5. Approve the WalletConnect session in KuCoin Wallet.
+6. Return to the browser and tap `Sign EIP-712 payload`.
+7. Approve the signature request in KuCoin Wallet.
+8. Inspect the page logs for the raw `display_uri`, native deeplink, browser launcher URL, and signature result.
 
 ## Notes
 

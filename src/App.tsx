@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 import {
   DEFAULT_LOWERCASE_ROUTE_PATH,
+  DEFAULT_LOWERCASE_SLASH_ROUTE_PATH,
   DEFAULT_NORMAL_ROUTE_PATH,
   buildKuCoinLauncherUrl,
   buildKuCoinNativeUrl,
@@ -130,6 +131,12 @@ function App() {
       DEFAULT_LOWERCASE_ROUTE_PATH,
     ),
   )
+  const [lowercaseSlashRoutePath, setLowercaseSlashRoutePath] = useState(() =>
+    readStoredValue(
+      `${STORAGE_PREFIX}:lowercaseSlashRoute`,
+      DEFAULT_LOWERCASE_SLASH_ROUTE_PATH,
+    ),
+  )
   const [selectedRouteMode, setSelectedRouteMode] = useState<RouteMode>('normal')
   const [account, setAccount] = useState<string | null>(null)
   const [walletName, setWalletName] = useState<string | null>(null)
@@ -142,7 +149,7 @@ function App() {
   const [signature, setSignature] = useState('')
   const [logs, setLogs] = useState<LogEntry[]>([
     createLogEntry(
-      'Ready. Choose normal or lowercase route mode to start a WalletConnect pairing.',
+      'Ready. Choose a route mode to start a WalletConnect pairing.',
       'info',
     ),
   ])
@@ -169,11 +176,29 @@ function App() {
   }, [])
 
   const currentRoutePath = useMemo(
-    () =>
-      selectedRouteMode === 'lowercase'
-        ? normalizeRoutePath(lowercaseRoutePath, DEFAULT_LOWERCASE_ROUTE_PATH)
-        : normalizeRoutePath(normalRoutePath, DEFAULT_NORMAL_ROUTE_PATH),
-    [lowercaseRoutePath, normalRoutePath, selectedRouteMode],
+    () => {
+      if (selectedRouteMode === 'lowercase') {
+        return normalizeRoutePath(
+          lowercaseRoutePath,
+          DEFAULT_LOWERCASE_ROUTE_PATH,
+        )
+      }
+
+      if (selectedRouteMode === 'lowercaseSlash') {
+        return normalizeRoutePath(
+          lowercaseSlashRoutePath,
+          DEFAULT_LOWERCASE_SLASH_ROUTE_PATH,
+        )
+      }
+
+      return normalizeRoutePath(normalRoutePath, DEFAULT_NORMAL_ROUTE_PATH)
+    },
+    [
+      lowercaseRoutePath,
+      lowercaseSlashRoutePath,
+      normalRoutePath,
+      selectedRouteMode,
+    ],
   )
 
   const appendLog = useCallback((message: string, level: LogLevel = 'info') => {
@@ -226,7 +251,7 @@ function App() {
       metadata: {
         name: 'WalletConnect Lowercase Route Demo',
         description:
-          'Connect KuCoin Wallet from a mobile browser and compare walletConnect vs walletconnect deeplinks.',
+          'Connect KuCoin Wallet from a mobile browser and compare walletConnect, walletconnect, and walletconnect slash deeplinks.',
         url: pageUrl,
         icons: iconUrl ? [iconUrl] : [],
       },
@@ -236,7 +261,12 @@ function App() {
       const routePath =
         pendingRouteModeRef.current === 'lowercase'
           ? normalizeRoutePath(lowercaseRoutePath, DEFAULT_LOWERCASE_ROUTE_PATH)
-          : normalizeRoutePath(normalRoutePath, DEFAULT_NORMAL_ROUTE_PATH)
+          : pendingRouteModeRef.current === 'lowercaseSlash'
+            ? normalizeRoutePath(
+                lowercaseSlashRoutePath,
+                DEFAULT_LOWERCASE_SLASH_ROUTE_PATH,
+              )
+            : normalizeRoutePath(normalRoutePath, DEFAULT_NORMAL_ROUTE_PATH)
 
       const nextNativeUrl = buildKuCoinNativeUrl({
         routePath,
@@ -308,6 +338,7 @@ function App() {
     appendLog,
     iconUrl,
     lowercaseRoutePath,
+    lowercaseSlashRoutePath,
     normalRoutePath,
     pageUrl,
     projectId,
@@ -324,6 +355,11 @@ function App() {
       const routePath =
         mode === 'lowercase'
           ? normalizeRoutePath(lowercaseRoutePath, DEFAULT_LOWERCASE_ROUTE_PATH)
+          : mode === 'lowercaseSlash'
+            ? normalizeRoutePath(
+                lowercaseSlashRoutePath,
+                DEFAULT_LOWERCASE_SLASH_ROUTE_PATH,
+              )
           : normalizeRoutePath(normalRoutePath, DEFAULT_NORMAL_ROUTE_PATH)
 
       appendLog(`Starting pairing with route ${routePath}.`)
@@ -341,7 +377,7 @@ function App() {
         await provider.connect()
         syncFromProvider(provider)
       } catch (error) {
-        appendLog(`Connect failed: ${formatError(error)}`, 'error')
+      appendLog(`Connect failed: ${formatError(error)}`, 'error')
         setIsConnecting(false)
       }
     },
@@ -349,6 +385,7 @@ function App() {
       appendLog,
       ensureProvider,
       lowercaseRoutePath,
+      lowercaseSlashRoutePath,
       normalRoutePath,
       syncFromProvider,
     ],
@@ -437,6 +474,17 @@ function App() {
   }, [lowercaseRoutePath])
 
   useEffect(() => {
+    if (typeof window === 'undefined') {
+      return
+    }
+
+    window.localStorage.setItem(
+      `${STORAGE_PREFIX}:lowercaseSlashRoute`,
+      lowercaseSlashRoutePath,
+    )
+  }, [lowercaseSlashRoutePath])
+
+  useEffect(() => {
     const syncOnReturn = () => {
       if (document.visibilityState === 'visible' && providerRef.current) {
         syncFromProvider(providerRef.current)
@@ -461,7 +509,8 @@ function App() {
           <p className="hero-text">
             Pair from a mobile browser, compare
             <code>/wallet/walletConnect</code> against
-            <code>/wallet/walletconnect</code>, and send a real EIP-712 request.
+            <code>/wallet/walletconnect</code> and
+            <code>/wallet/walletconnect/</code>, then send a real EIP-712 request.
           </p>
           <div className="button-row hero-actions">
             <button
@@ -481,6 +530,15 @@ function App() {
               {isConnecting && selectedRouteMode === 'lowercase'
                 ? 'Launching lowercase route...'
                 : 'Connect with /wallet/walletconnect'}
+            </button>
+            <button
+              className="secondary"
+              onClick={() => connectWithMode('lowercaseSlash')}
+              disabled={isConnecting}
+            >
+              {isConnecting && selectedRouteMode === 'lowercaseSlash'
+                ? 'Launching lowercase slash route...'
+                : 'Connect with /wallet/walletconnect/'}
             </button>
           </div>
           <dl className="hero-facts">
@@ -522,7 +580,7 @@ function App() {
             />
           </label>
 
-          <div className="field-grid">
+          <div className="field-grid route-grid">
             <label className="field">
               <span>Normal route path</span>
               <input
@@ -535,6 +593,15 @@ function App() {
               <input
                 value={lowercaseRoutePath}
                 onChange={(event) => setLowercaseRoutePath(event.target.value)}
+              />
+            </label>
+            <label className="field">
+              <span>Lowercase slash route path</span>
+              <input
+                value={lowercaseSlashRoutePath}
+                onChange={(event) =>
+                  setLowercaseSlashRoutePath(event.target.value)
+                }
               />
             </label>
           </div>

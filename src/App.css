@@ -155,11 +155,16 @@
 
 .hero-actions {
   margin-top: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .button-row.compact,
 .link-row {
   margin-top: 12px;
+}
+
+.route-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .field {
